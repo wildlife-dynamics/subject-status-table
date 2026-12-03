@@ -51,6 +51,6 @@ pixi run wt-compiler compile --spec spec.yaml --pkg-name-prefix=ecoscope-workflo
 
 Lion Guardians (`lg`), 3 Nov – 3 Dec 2026, against the published ext-wd 0.0.23: a group of 9 active subjects gave 5 listed (3 Silent, 1 Late, 1 Reporting) and 4 left out, with the same 5 in the CSV and Parquet. Imported into Ecoscope desktop, where it ran and showed both files in the Files tab.
 
-## README diagrams
+## README pictures
 
-`docs/images/*.svg` are exported from the matching `*.excalidraw` files, which `docs/make_diagrams.py` writes (the sample names in them are made up). To change one, edit the script and re-run it, or open the `.excalidraw` file at [excalidraw.com](https://excalidraw.com), edit it, and export it as SVG with "Embed scene" off. Re-running the script overwrites edits made in Excalidraw.
+`docs/images/table.svg` and `docs/images/threshold.svg` are exported from the matching `.excalidraw` files. To change one, open the `.excalidraw` file at [excalidraw.com](https://excalidraw.com), edit it, and export it as SVG with "Embed scene" off. `docs/make_diagrams.py` wrote the first versions; re-running it overwrites edits made in Excalidraw.
