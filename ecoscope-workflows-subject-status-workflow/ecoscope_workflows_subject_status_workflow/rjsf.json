@@ -92,22 +92,6 @@
           ],
           "type": "object",
           "title": ""
-        },
-        "include_inactive": {
-          "additionalProperties": false,
-          "properties": {
-            "var": {
-              "title": "Include Inactive Subjects",
-              "type": "boolean",
-              "description": "Also list subjects marked inactive in EarthRanger.",
-              "default": false
-            }
-          },
-          "required": [
-            "var"
-          ],
-          "type": "object",
-          "title": ""
         }
       },
       "title": "Subjects"
@@ -144,6 +128,31 @@
         }
       },
       "title": "Thresholds"
+    },
+    "persist_subject_status": {
+      "additionalProperties": false,
+      "properties": {
+        "filetypes": {
+          "default": [
+            "csv",
+            "parquet"
+          ],
+          "description": "Choose the file formats for the subject status data, listed in the run's Files tab. CSV opens in Excel; Parquet is compact and keeps column types, for Python, R or QGIS.",
+          "items": {
+            "enum": [
+              "csv",
+              "parquet"
+            ],
+            "type": "string"
+          },
+          "title": " ",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Download File Format"
     }
   },
   "$defs": {
@@ -203,12 +212,6 @@
         "timezone"
       ]
     },
-    "Subjects": {
-      "ui:order": [
-        "subject_group_name",
-        "include_inactive"
-      ]
-    },
     "Thresholds": {
       "status_thresholds": {
         "ui:order": [
@@ -228,7 +231,8 @@
       "er_client",
       "time_range",
       "Subjects",
-      "Thresholds"
+      "Thresholds",
+      "persist_subject_status"
     ]
   },
   "additionalProperties": false

@@ -37,14 +37,19 @@ rjsf-overrides:
         transformer_kws:
           type: subject_group_name
           depends_on: properties.er_client.properties.data_source.properties.name
-    Subjects.properties.include_inactive.title: ""
-    Subjects.properties.include_inactive.properties.var.title: Include Inactive Subjects
-    Subjects.properties.include_inactive.properties.var.description: Also list subjects marked inactive in EarthRanger.
-    Subjects.properties.include_inactive.properties.var.default: false
 
     # Titles, hints, defaults and the d/h/m pattern come from the AmberAfter / RedAfter types in ext-wd.
     Thresholds.title: Thresholds
     Thresholds.properties.status_thresholds.title: ""
+
+    # filetypes is a uniqueItems multi-select; a " " title blanks its large subhead
+    # (a "" would fall back to the raw key), the section title is the label.
+    persist_subject_status.properties.filetypes.title: " "
+    persist_subject_status.properties.filetypes.default: ["csv", "parquet"]
+    persist_subject_status.properties.filetypes.items.enum: ["csv", "parquet"]
+    persist_subject_status.properties.filetypes.description: >-
+      Choose the file formats for the subject status data, listed in the run's Files tab.
+      CSV opens in Excel; Parquet is compact and keeps column types, for Python, R or QGIS.
 
   uiSchema:
     Thresholds.status_thresholds.amber_after:
@@ -79,17 +84,14 @@ workflow:
     partial:
       time_range: ${{ workflow.time_range.return }}
 
-  # Subject group and inactive flag are plain vars so the thresholds (the rest of
-  # get_subject_status's form fields) can sit in their own Thresholds section.
+  # Subject group is a plain var so the thresholds (the rest of get_subject_status's
+  # form fields) can sit in their own Thresholds section.
   - title: Subjects
     type: task-group
     description: Which subjects to check.
     tasks:
       - id: subject_group_name
         task: set_string_var
-
-      - id: include_inactive
-        task: set_bool_var
 
   - title: Thresholds
     type: task-group
@@ -101,7 +103,7 @@ workflow:
           client: ${{ workflow.er_client.return }}
           time_range: ${{ workflow.time_range.return }}
           subject_group_name: ${{ workflow.subject_group_name.return }}
-          include_inactive: ${{ workflow.include_inactive.return }}
+          include_inactive: false
 
   - title: Status Table
     type: task-group
@@ -132,6 +134,33 @@ workflow:
           title: Time Since Last Reported
           data: ${{ workflow.persist_status_table.return }}
 
+  # The downloaded data holds the same subjects as the table: those with a location in the time range.
+  - id: listed_subjects
+    task: filter_df
+    partial:
+      df: ${{ workflow.status_thresholds.return }}
+      column_name: in_range
+      op: equal
+      value: true
+      reset_index: true
+      values: null  # fixed so the filter adds no form field
+
+  # Declared for the Files tab; columns in the table's order (in_range is always true here).
+  - name: Download File Format
+    id: persist_subject_status
+    task: persist_df_wrapper
+    partial:
+      df: ${{ workflow.listed_subjects.return }}
+      root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+      filename_prefix: subject_status
+      sanitize: true
+      columns: [name, subject_type, status, minutes_since, last_reported, lat, lon]
+
+  - id: subject_status_files
+    task: create_files_single_view
+    partial:
+      files: ${{ workflow.persist_subject_status.return }}
+
   - name: Dashboard
     id: dashboard
     task: gather_dashboard
@@ -140,3 +169,5 @@ workflow:
       widgets:
         - ${{ workflow.status_table_widget.return }}
       time_range: ${{ workflow.time_range.return }}
+      files:
+        - ${{ workflow.subject_status_files.return }}

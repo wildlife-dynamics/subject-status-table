@@ -10,7 +10,14 @@ One table, "Time Since Last Reported": Subject, Type (the site's subtype name), 
 Time Since Last Reported, Last Reported (in the time range's timezone), Last Location
 (latitude, longitude). Sorted longest silence first. Click a header to sort, use a column's
 filter menu to filter, drag a header to move or resize a column, and use the download button
-for a CSV. Subjects with no location in the time range are left out.
+for a CSV. Subjects with no location in the time range are left out. Inactive subjects are
+always left out.
+
+## Files
+
+The run's Files tab lists the subject status data as CSV and/or Parquet (`subject_status_<hash>`),
+with the same subjects as the table. Columns: `name`, `subject_type`, `status`, `minutes_since`,
+`last_reported` (UTC), `lat`, `lon`.
 
 ## Parameters
 
@@ -19,9 +26,9 @@ for a CSV. Subjects with no location in the time range are left out.
 | Data Source | EarthRanger connection | |
 | Time Range | Since, Until, Timezone | See "Time range" below. Dates in the table use this timezone. |
 | Subjects | Subject Group | Dropdown of the site's subject groups. |
-| Subjects | Include Inactive Subjects | Off by default: inactive subjects are left out. |
 | Thresholds | Turn amber when no location for more than | d/h/m duration, default `1d`. |
 | Thresholds | Turn red when no location for more than | d/h/m duration, default `3d`. Must be longer than amber. |
+| Download File Format | CSV, Parquet | Both by default. The subject status data is saved in the chosen formats and listed in the run's Files tab. |
 
 Durations are numbers followed by `d`, `h` or `m`, in that order, each at most once:
 `1d`, `6h`, `90m`, `1d 6h 30m`.
@@ -37,8 +44,21 @@ of the time range.
 
 ## Time range
 
-Only subjects whose last location falls on or after the start of the time range are listed
-(a location after the end still counts). The rest are left out of the table.
+The time range decides which subjects are listed: a subject is shown only if it sent at least
+one location in that period (a location after the end still counts). The rest are left out of
+the table and of the downloaded files.
+
+For example, a group with 9 active subjects and a time range of 3 Nov – 3 Dec: 5 sent a
+location in that period and are listed as Reporting, Late or Silent. The other 4 last reported
+before 3 Nov, or never, and are left out.
+
+Why: subject groups often hold old or retired subjects (a collar that died last year, a phone no
+longer in use). Without the time range they would sit at the top of the table as "Silent 400d"
+and bury the subjects that went quiet recently.
+
+Watch out: a collar that stopped just before the start of the time range is left out too, even
+though it may need action most. To catch these, use a longer time range than your thresholds,
+for example the last 90 days.
 
 ## Known limitation
 

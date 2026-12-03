@@ -10,15 +10,18 @@ import os
 import warnings  # 🧪
 from typing import Any
 
-from ecoscope.platform.tasks.config import set_bool_var as set_bool_var
 from ecoscope.platform.tasks.config import set_string_var as set_string_var
 from ecoscope.platform.tasks.config import set_workflow_details as set_workflow_details
 from ecoscope.platform.tasks.filter import (
     get_timezone_from_time_range as get_timezone_from_time_range,
 )
 from ecoscope.platform.tasks.filter import set_time_range as set_time_range
+from ecoscope.platform.tasks.io import persist_df_wrapper as persist_df_wrapper
 from ecoscope.platform.tasks.io import persist_text as persist_text
 from ecoscope.platform.tasks.io import set_er_connection as set_er_connection
+from ecoscope.platform.tasks.results import (
+    create_files_single_view as create_files_single_view,
+)
 from ecoscope.platform.tasks.results import (
     create_table_widget_single_view as create_table_widget_single_view,
 )
@@ -26,6 +29,7 @@ from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
 from ecoscope.platform.tasks.skip import (
     any_dependency_skipped as any_dependency_skipped,
 )
+from ecoscope.platform.tasks.transformation import filter_df as filter_df
 from ecoscope_workflows_ext_wd.tasks import (
     draw_subject_status_table as draw_subject_status_table,
 )
@@ -122,22 +126,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    include_inactive = (
-        task(set_bool_var)
-        .validate()
-        .set_task_instance_id("include_inactive")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(**(params.get("include_inactive") or {}))
-        .call()
-    )
-
     status_thresholds = (
         task(get_subject_status)
         .validate()
@@ -154,7 +142,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             client=er_client,
             time_range=time_range,
             subject_group_name=subject_group_name,
-            include_inactive=include_inactive,
+            include_inactive=False,
             **(params.get("status_thresholds") or {}),
         )
         .call()
@@ -227,6 +215,79 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    listed_subjects = (
+        task(filter_df)
+        .validate()
+        .set_task_instance_id("listed_subjects")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            df=status_thresholds,
+            column_name="in_range",
+            op="equal",
+            value=True,
+            reset_index=True,
+            values=None,
+            **(params.get("listed_subjects") or {}),
+        )
+        .call()
+    )
+
+    persist_subject_status = (
+        task(persist_df_wrapper)
+        .validate()
+        .set_task_instance_id("persist_subject_status")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            df=listed_subjects,
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filename_prefix="subject_status",
+            sanitize=True,
+            columns=[
+                "name",
+                "subject_type",
+                "status",
+                "minutes_since",
+                "last_reported",
+                "lat",
+                "lon",
+            ],
+            **(params.get("persist_subject_status") or {}),
+        )
+        .call()
+    )
+
+    subject_status_files = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("subject_status_files")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            files=persist_subject_status, **(params.get("subject_status_files") or {})
+        )
+        .call()
+    )
+
     dashboard = (
         task(gather_dashboard)
         .validate()
@@ -243,6 +304,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             details=workflow_details,
             widgets=[status_table_widget],
             time_range=time_range,
+            files=[subject_status_files],
             **(params.get("dashboard") or {}),
         )
         .call()

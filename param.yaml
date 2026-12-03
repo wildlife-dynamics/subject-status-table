@@ -21,9 +21,12 @@ time_range:
 subject_group_name:
   var: Biologist Team
 
-include_inactive:
-  var: false
 
 status_thresholds:
   amber_after: 1d
   red_after: 3d
+
+persist_subject_status:
+  filetypes:
+    - csv
+    - parquet
