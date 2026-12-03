@@ -1,1 +1,58 @@
 # subject-status
+
+Ecoscope workflow: for each subject in an EarthRanger subject group, how long since it last
+reported a location, tagged **Reporting**, **Late** or **Silent**. At a glance, which collars or
+devices have stopped reporting and need someone to act.
+
+## Dashboard
+
+- Three cards: number of listed subjects that are Reporting, Late and Silent.
+- Table "Time Since Last Reported": Subject, Type, Sex, Status, Time Since Last Reported,
+  Last Reported (in the time range's timezone), Last Location (Lat, Lon). Sorted longest
+  silence first; click a header to sort, drag a header to move a column.
+
+## Parameters
+
+| Section | Field | Notes |
+|---|---|---|
+| Data Source | EarthRanger connection | |
+| Time Range | Since, Until, Timezone | See "Time range" below. Dates in the table use this timezone. |
+| Subjects | Subject Group | Dropdown of the site's subject groups. |
+| Subjects | Include Inactive Subjects | Off by default: inactive subjects are left out. |
+| Thresholds | Turn amber when no location for more than | d/h/m duration, default `1d`. |
+| Thresholds | Turn red when no location for more than | d/h/m duration, default `3d`. Must be longer than amber. |
+
+Durations are numbers followed by `d`, `h` or `m`, in that order, each at most once:
+`1d`, `6h`, `90m`, `1d 6h 30m`.
+
+## Status rule
+
+Time since last reported is measured from when the workflow runs (UTC now), not from the end
+of the time range.
+
+- Reporting: time since ≤ amber threshold
+- Late: amber < time since ≤ red threshold
+- Silent: time since > red threshold
+
+## Time range
+
+Only subjects whose last location falls on or after the start of the time range are listed
+(a location after the end still counts). The rest are counted in a note under the table:
+"N subjects hidden: no location in the time range".
+
+## Known limitation
+
+A threshold in the wrong format (e.g. `3 days`) is caught by the form, but the message is
+rjsf's raw "must match pattern …". The field turns red with the format hint right under it.
+Readable error text needs a change in Ecoscope web.
+
+## Development
+
+```sh
+make compile   # build ext-wd into the local channel, compile spec.yaml
+make run       # run with param.yaml against the real EarthRanger connection
+make open      # open the HTML outputs
+```
+
+ext-wd is taken from the local channel `/tmp/ecoscope-workflows-custom/release/artifacts`
+until the subject status tasks are released.
