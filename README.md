@@ -6,7 +6,7 @@ devices have stopped reporting and need someone to act.
 
 ## Dashboard
 
-One table, "Subject Status": Subject, Type (the site's subtype name), Status,
+One table, "Time Since Last Reported": Subject, Type (the site's subtype name), Status,
 Time Since Last Reported, Last Reported (in the time range's timezone), Last Location
 (latitude, longitude). Sorted longest silence first. Click a header to sort, use a column's
 filter menu to filter, drag a header to move or resize a column, and use the download button

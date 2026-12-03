@@ -210,7 +210,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            title="Subject Status",
+            title="Time Since Last Reported",
             data=persist_status_table,
             **(params.get("status_table_widget") or {}),
         )
