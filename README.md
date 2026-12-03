@@ -1,119 +1,147 @@
 # Subject Status
 
-An EarthRanger workflow that answers one question at a glance: **which collars and devices have stopped reporting?** For every active subject in a subject group it shows how long it has been since the subject last sent a location, and tags it **Reporting**, **Late** or **Silent** by thresholds you set for each run.
+This Ecoscope workflow shows, for every subject in an EarthRanger subject group, how long it has been since the subject last sent a location. Each one is tagged **Reporting**, **Late** or **Silent** by two thresholds you set, so you can see at a glance which collars, phones, radios or trackers have stopped reporting and need someone to act.
 
-It works on any site and any kind of subject: wildlife collars, ranger phones, radios, vehicle trackers. It produces one dashboard table and a CSV/Parquet copy of the same data in the run's Files tab.
+It works for any EarthRanger site and any kind of subject. The run takes seconds, because it reads each subject's latest location rather than downloading observations.
 
-## How it decides
+<p align="center">
+  <img src="docs/images/how-it-works.svg" alt="How it works: subjects and their last location in EarthRanger, the group and thresholds chosen in Ecoscope, and the results: a table with Reporting, Late and Silent tags, and CSV or Parquet files" width="100%">
+</p>
 
-### Status
+---
 
-![Status bands: Reporting up to the amber threshold, Late up to the red threshold, Silent beyond it](docs/status-rule.svg)
+## How to run it
 
-**Time since last reported** is measured from the moment the workflow runs to the subject's last location, e.g. `25d 2h 11m`. It does not depend on the end of the time range or on the timezone.
+Open the workflow in Ecoscope and fill in the config page from top to bottom. The defaults work on a first run; you only need to pick the data source, the period and the group.
 
-| Status | When |
-|---|---|
-| Reporting | time since ≤ amber threshold |
-| Late | amber threshold < time since ≤ red threshold |
-| Silent | time since > red threshold (the dot pulses) |
+1. **Workflow Details:** a name for this run, for example `Collared lions · Dec 2026`, and an optional description.
+2. **Data Source:** the site's EarthRanger connection.
+3. **Time Range:** **Since** to **Until**, and the **Timezone**. Only subjects that sent a location in this period are listed; see [Who is listed](#who-is-listed). Dates in the table are shown in this timezone.
+4. **Subjects → Subject Group:** pick the group from the list. Inactive subjects are always left out.
+5. **Thresholds:** how long without a location turns a subject amber, then red. `1d` and `3d` by default. See [Setting the thresholds](#setting-the-thresholds).
+6. **Download File Format:** **CSV** and/or **Parquet**, both by default. The listed subjects are saved in these formats in the Files tab.
+7. Press **Run**.
 
-Both thresholds are set per run as days, hours and minutes, e.g. `1d`, `36h`, `90m` or `1d 6h 30m`. Red must be longer than amber.
+### What it reads from EarthRanger
 
-### Who is listed: the time range
+- **The active subjects in the group**, with their name and type.
+- **Each subject's latest location:** its time and place. EarthRanger keeps this up to date from whichever device the subject reports through.
+- **The site's names for subject types**, e.g. "ER Mobile" instead of `er_mobile`.
 
-![Time range: subjects with a location on or after 'since' are listed; earlier or never-reported subjects are left out](docs/time-range.svg)
+Nothing else is downloaded: no observations, tracks or events.
 
-The time range decides which subjects appear. A subject is listed only if it sent at least one location on or after the start of the range. A location after the end still counts, because that subject is reporting now. Everyone else is left out of the table and of the downloaded files.
+---
 
-For example, take a group with 9 active subjects and a time range of 3 Nov – 3 Dec. 5 subjects sent a location in that period and are listed. The other 4 last reported before 3 Nov, or never, and are left out.
+## The dashboard
 
-**Why:** subject groups often hold old or retired subjects, such as a collar that died last year or a phone that is no longer used. Without the time range they would sit at the top of the table as "Silent 400d" and bury the subjects that went quiet recently.
+<p align="center">
+  <img src="docs/images/dashboard.svg" alt="The dashboard: one table with Subject, Type, Status, Time Since Last Reported, Last Reported and Last Location, sorted longest silence first, with notes on sorting, filtering, timezone and download" width="100%">
+</p>
 
-**Watch out:** a collar that stopped just before the start of the range is left out too, even though it may need action most. Use a range that is longer than your red threshold, for example the last 90 days.
-
-Inactive subjects are always left out.
-
-## Dashboard
-
-One table, **Time Since Last Reported**, sorted longest silence first:
+One table, **Time Since Last Reported**, with one row per listed subject:
 
 | Column | Shows |
 |---|---|
-| Subject | Subject name |
-| Type | The site's display name for the subtype, e.g. "ER Mobile", "Lion" |
-| Status | Reporting / Late / Silent tag |
-| Time Since Last Reported | e.g. `5d 2h 58m`. It sorts by the real duration, not the text. |
-| Last Reported (timezone) | e.g. `28 Nov 2026, 06:02`, in the time range's timezone, which the header names |
-| Last Location | `-2.70310°, 37.33980°` (latitude, longitude) |
+| Subject | The subject's name |
+| Type | The site's name for the subject's type, e.g. "Lion", "ER Mobile" |
+| Status | Reporting, Late or Silent. The dot on Silent pulses. |
+| Time Since Last Reported | e.g. `5d 2h 58m`, from the moment the run started |
+| Last Reported | e.g. `28 Nov 2026, 06:02`, in the time range's timezone |
+| Last Location | Latitude, longitude, e.g. `-2.70310°, 37.33980°` |
 
-Click a header to sort, use a column's menu to filter, drag a header to move or resize a column, and use the download button for a CSV of the table. In dark mode the table follows Ecoscope's theme.
+It opens sorted longest silence first. Click a header to sort, use **≡** to filter a column, drag a header to move or resize it, and use the download button for a CSV of the table.
 
-## Files tab
+---
 
-The same subjects as the table are saved as **CSV** and/or **Parquet** (`subject_status_<hash>`) and listed in the run's Files tab. Columns: `name`, `subject_type`, `status`, `minutes_since`, `last_reported` (UTC), `lat`, `lon`.
+## How the status is decided
 
-Files appear in Ecoscope desktop's Files tab only when they are declared in `result.json`. The workflow does this with `persist_df_wrapper` → `create_files_single_view` → `gather_dashboard(files=…)`.
+<p align="center">
+  <img src="docs/images/status.svg" alt="Status bands along the time since the last location: Reporting up to the amber threshold, Late up to the red threshold, Silent beyond it" width="100%">
+</p>
 
-## Parameters
+The clock starts at the subject's last location and runs to the moment the workflow runs. The end of the time range doesn't matter, and neither does the timezone.
 
-In form order:
+| Status | Time since the last location |
+|---|---|
+| **Reporting** | up to the amber threshold |
+| **Late** | more than amber, up to red |
+| **Silent** | more than red |
 
-| Section | Parameter | Notes |
-|---|---|---|
-| Workflow Details | Name, Description | |
-| Data Source | EarthRanger connection | |
-| Time Range | Since, Until, Timezone | Decides who is listed (see above). Dates in the table use this timezone. |
-| Subjects | Subject Group | Dropdown of the site's subject groups |
-| Thresholds | Turn amber when no location for more than | Default `1d` |
-| | Turn red when no location for more than | Default `3d`. Must be longer than amber. |
-| Download File Format | CSV, Parquet | Both by default |
+---
 
-## How it works
+## Setting the thresholds
 
-![How it works: your choices and EarthRanger's subject data go into the workflow, which produces the dashboard table and the files](docs/how-it-works.svg)
+<p align="center">
+  <img src="docs/images/thresholds.svg" alt="The Thresholds section of the config page: two fields, amber and red, each with a hint; notes on the format, the defaults, red being longer than amber, and what a mistake looks like" width="100%">
+</p>
 
-1. `get_subject_status` makes **one call** to EarthRanger's subjects API for the group (active subjects only). Each subject comes back with the time and place of its latest fix (`last_position_date`, `last_position`), which EarthRanger keeps up to date from any of the subject's devices. No observations are downloaded, so a run takes seconds. Subtype display names come from `subjectsubtypes/`; if that call fails, the raw key is shown instead.
-2. For each subject it works out the time since that fix, the status, and whether the fix is in the time range.
-3. `draw_subject_status_table` draws the table. It reuses the platform's `draw_table` (ag-grid) and adds the status tags and formats on top.
-4. `filter_df` keeps the listed subjects, and `persist_df_wrapper` saves them for the Files tab.
+Each threshold is a length of time typed as numbers followed by **d** (days), **h** (hours) or **m** (minutes):
 
-The two subject-status tasks and the d/h/m threshold type live in [`ecoscope-workflows-ext-wd`](https://github.com/wildlife-dynamics/wd-partner_tasks/tree/main/src/ecoscope-workflows-ext-wd) (`tasks/_subject_status.py`, `tasks/_duration.py`), released as 0.0.23.
+| You type | Means |
+|---|---|
+| `1d` | 1 day |
+| `36h` | 36 hours |
+| `90m` | 90 minutes |
+| `1d 6h 30m` | 1 day, 6 hours and 30 minutes |
+| `2d 12h` | 2 days and 12 hours |
 
-An empty group, or a range with nobody in it, is a normal outcome: the table and files are empty, not an error.
+- Write the units in the order **d, h, m**, each at most once. Spaces don't matter: `1d6h` works too.
+- **Red must be longer than amber.** If it isn't, the run stops and says so.
+- The defaults are **amber after `1d`** and **red after `3d`**.
 
-## Checked on real data
+Pick them to match how often the devices report. A collar that sends a fix every hour can be Late after `6h`; a satellite collar that reports once a day needs at least `1d 12h` before it looks late.
 
-Run on Lion Guardians (`lg`) for 3 Nov – 3 Dec 2026, against the published ext-wd 0.0.23. A staff group of 9 subjects gave 5 listed (3 Silent, 1 Late, 1 Reporting) and 4 left out. The table and the CSV/Parquet held the same 5 subjects. The workflow was also imported into Ecoscope desktop, where it ran and showed both files in the Files tab.
+If the format is wrong, for example `3 days`, `1.5d` or `1h 1d`, the field turns red and Run is blocked. The red message is the form's own technical "must match pattern" text; the hint under the field says what to type.
 
-## Known limitations
+---
 
-- A threshold in the wrong format (e.g. `3 days`) is caught by the form, but the message is the form library's raw "must match pattern …". The field turns red and the format hint sits right under it. A readable message needs a change in Ecoscope web.
-- Dates use the timezone's fixed UTC offset, as the platform's own tables do. In places with daylight saving, a date on the other side of a clock change shows 1 hour off.
-- The CSV starts with an unnamed row-number column, written by the platform's save task.
+## Who is listed
 
-## Local development
+<p align="center">
+  <img src="docs/images/time-range.svg" alt="Four subjects against the time range: one located inside it and one after its end are listed; one last located before its start and one that never reported are left out" width="100%">
+</p>
 
-```bash
-make compile      # compile spec.yaml in the dev env (fast: --from-env)
-make recompile    # same, and bump the workflow version
-make run          # run with param.yaml against the real connection (results in OUTPUT_DIR)
-make open         # open the HTML outputs
-```
+The time range decides who appears. A subject is listed only if it sent at least one location on or after **Since**. A location after **Until** still counts, because that subject is reporting now. Everyone else is left out of the table and of the files.
 
-`param.yaml` names an EarthRanger connection only. The credentials come from the `ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHRANGER__<name>__*` environment variables. Override `PARAM_FILE`, `OUTPUT_DIR` and other defaults in `Makefile.local`.
+For example, take a group with 9 active subjects and a time range of 3 Nov – 3 Dec. 5 sent a location in that period and are listed. The other 4 last reported before 3 Nov, or never, and are left out.
 
-The pixi `dev` environment (`pixi.toml`) has the workflow's requirements installed, so `--from-env` reads the tasks in-process instead of solving a throwaway environment. Keep its dependencies in step with `spec.yaml`.
+This keeps old and retired subjects, such as a collar that died last year or a phone no longer in use, from sitting at the top of the table as "Silent 400d". The catch: a collar that stopped just before **Since** is left out too. Use a range longer than your red threshold, for example the last 90 days.
 
-### Releasing
+---
 
-`spec.yaml` pins the published `ecoscope-workflows-ext-wd` (0.0.23, from `https://repo.prefix.dev/ecoscope-workflows-custom/`). To try unreleased task changes, run `make build` to build ext-wd from `EXT_LIB_DIR` (default `../wd-partner-tasks`) into a local channel, and point the requirement at that channel. When the changes are merged, tag a new `wd-v*`, pin the published version, and compile the release build. That build solves its own environment and writes the `pixi.lock` that the Dockerfile installs with `--locked`:
+## The files
 
-```bash
-pixi run wt-compiler compile --spec spec.yaml --pkg-name-prefix=ecoscope-workflows \
-    --results-env-var=ECOSCOPE_WORKFLOWS_RESULTS --clobber --update
-```
+In the **Files** tab, as CSV and/or Parquet (`subject_status_<code>`): the same subjects as the table, in the same order. Columns:
 
-### Diagrams
+| Column | Holds |
+|---|---|
+| `name`, `subject_type` | as in the table |
+| `status` | Reporting, Late or Silent |
+| `minutes_since` | time since the last location, in minutes |
+| `last_reported` | time of the last location, in UTC |
+| `lat`, `lon` | the last location |
 
-The pictures in this README are [Excalidraw](https://excalidraw.com) drawings. Each `docs/<name>.excalidraw` is the editable source and `docs/<name>.svg` is the export the README shows. To change one, open the `.excalidraw` file on excalidraw.com, edit it, and export it as SVG over the old file. `docs/make_diagrams.py` generated the first versions; running it again overwrites hand edits.
+The CSV starts with an unnamed row-number column, as every Ecoscope CSV does.
+
+---
+
+## Common questions
+
+**A subject I expected is missing.**
+It sent no location on or after Since, it's inactive in EarthRanger, or it isn't in the group. Widen the time range, or check the subject in EarthRanger.
+
+**Everything is Silent.**
+The thresholds are shorter than the devices' reporting interval. Raise them, e.g. to `1d` and `3d` or more for collars that report daily.
+
+**The time since doesn't match the end of the time range.**
+It's measured from when the run started, not from Until. Run it again for an up-to-date view.
+
+**Is a dead battery shown?**
+No. EarthRanger only has battery levels where a site has set them up, so the workflow doesn't show them. A silent collar is the signal to check.
+
+**A date is one hour off.**
+Dates use the timezone's fixed offset, e.g. UTC+03:00, as other Ecoscope tables do. In places with daylight saving, a date on the other side of a clock change is shown one hour off.
+
+---
+
+<sub>For developers: how it works inside, compiling, running and releasing are covered in [DEVELOPMENT.md](DEVELOPMENT.md).</sub>
