@@ -126,11 +126,11 @@ workflow:
           root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
           filename: subject_status_table.html
 
-      - name: Time Since Last Reported
+      - name: Subject Status
         id: status_table_widget
         task: create_table_widget_single_view
         partial:
-          title: Time Since Last Reported
+          title: Subject Status
           data: ${{ workflow.persist_status_table.return }}
 
   - name: Dashboard
