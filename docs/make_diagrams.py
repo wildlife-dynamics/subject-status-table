@@ -148,13 +148,13 @@ def how_it_works() -> list:
     el.append(arrow(615, 155, 635, 155))
     el.append(box(980, 30, 300, 110, GREEN))
     el += centered(1130, 45, "Dashboard", 22, GREEN[0])
-    el += centered(1130, 82, "Table: Time Since Last Reported\nlongest silence first", 16)
+    el += centered(1130, 82, "Table: Time Since Last Reported\nlongest silence first", 18)
     el.append(box(980, 170, 300, 110, GREEN))
     el += centered(1130, 185, "Files tab", 22, GREEN[0])
-    el += centered(1130, 222, "CSV and/or Parquet\nsame subjects as the table", 16)
+    el += centered(1130, 222, "CSV and/or Parquet\nsame subjects as the table", 18)
     el.append(arrow(925, 130, 975, 90))
     el.append(arrow(925, 180, 975, 220))
-    el += centered(650, 285, "One call to EarthRanger's subjects API per run: no observations are downloaded.", 15, GREY[0])
+    el += centered(650, 285, "One call to EarthRanger's subjects API per run: no observations are downloaded.", 18, GREY[0])
     return el
 
 
@@ -166,14 +166,14 @@ def status_rule() -> list:
     for a, b, colors, name, eg in bands:
         el.append(box(a, y, b - a, 90, colors))
         el += centered((a + b) / 2, y + 15, name, 26, colors[0])
-        el += centered((a + b) / 2, y + 55, eg, 16)
+        el += centered((a + b) / 2, y + 55, eg, 18)
     el.append(arrow(x0, 200, x3 + 30, 200))
-    el += text(x3 - 260, 210, "time since last location →", 16, GREY[0])
+    el += text(x3 - 260, 210, "time since last location →", 18, GREY[0])
     for x, label in [(x0, "0"), (x1, "amber after\n(default 1d)"), (x2, "red after\n(default 3d)")]:
         el.append(line(x, 185, x, 215))
-        el += centered(x, 225, label, 16)
-    el += centered((x0 + x3) / 2, 20, "Every subject starts green; it turns amber, then red, the longer it goes without a location", 17, GREY[0])
-    el += centered((x0 + x3) / 2, 290, "Measured from when the workflow runs. Thresholds are set per run as d / h / m, e.g. 1d 6h 30m.", 15, GREY[0])
+        el += centered(x, 225, label, 18)
+    el += centered((x0 + x3) / 2, 20, "Every subject starts green; it turns amber, then red, the longer it goes without a location", 18, GREY[0])
+    el += centered((x0 + x3) / 2, 290, "Measured from when the workflow runs. Thresholds are set per run as d / h / m, e.g. 1d 6h 30m.", 18, GREY[0])
     return el
 
 
@@ -184,10 +184,10 @@ def time_range() -> list:
     el.append(box(since, ax_y - 40, until - since, 330, GREY, dashed=True))
     el += centered((since + until) / 2, ax_y - 30, "time range", 18, GREY[0])
     el.append(arrow(200, ax_y, now + 60, ax_y))
-    el += centered(since, ax_y + 8, "since", 15)
-    el += centered(until, ax_y + 8, "until", 15)
+    el += centered(since, ax_y + 8, "since", 18)
+    el += centered(until, ax_y + 8, "until", 18)
     el.append(line(now, ax_y - 6, now, ax_y + 300, BLUE[0], dashed=True))
-    el += centered(now, ax_y - 48, "now\n(run)", 15, BLUE[0])
+    el += centered(now, ax_y - 48, "now\n(run)", 18, BLUE[0])
     rows = [
         ("Collar A", 600, GREEN, "listed", "last location inside the range"),
         ("Phone B", 920, GREEN, "listed", "last location after 'until' still counts"),
@@ -201,8 +201,8 @@ def time_range() -> list:
         if x is not None:
             el.append(dot(x, y, colors))
         el += text(now + 80, y - 22, verdict, 18, colors[0])
-        el += text(now + 80, y + 2, why, 14, GREY[0])
-    el += centered(640, ax_y + 330, "Only subjects with a location on or after 'since' are listed, in the table and in the files.", 15, GREY[0])
+        el += text(now + 80, y + 2, why, 17, GREY[0])
+    el += centered(640, ax_y + 330, "Only subjects with a location on or after 'since' are listed, in the table and in the files.", 18, GREY[0])
     return el
 
 
