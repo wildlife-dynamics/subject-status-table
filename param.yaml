@@ -2,12 +2,12 @@
 # ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHRANGER__<name>__* environment variables.
 
 workflow_details:
-  name: Elephants Subject Status
+  name: Biologist Team Subject Status
   description: ""
 
 er_client:
   data_source:
-    name: mep
+    name: lg
 
 time_range:
   since: "2026-11-03T00:00:00.000Z"
@@ -19,7 +19,7 @@ time_range:
     utc: "+03:00"
 
 subject_group_name:
-  var: Elephants
+  var: Biologist Team
 
 include_inactive:
   var: false

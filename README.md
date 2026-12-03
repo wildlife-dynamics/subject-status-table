@@ -54,5 +54,15 @@ make run       # run with param.yaml against the real EarthRanger connection
 make open      # open the HTML outputs
 ```
 
+`make compile` uses wt-compiler 0.11.2's `compile --from-env`. The pixi `dev` environment
+(`pixi.toml`) has the workflow's requirements installed, so the compiler reads the tasks
+in-process instead of building a throwaway environment. Keep the `dev` dependencies in step
+with `spec.yaml`. `make run` runs the generated CLI in that same `dev` environment.
+
+`param.yaml` names an EarthRanger connection only. The credentials come from the
+`ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHRANGER__<name>__*` environment variables.
+
 ext-wd is taken from the local channel `/tmp/ecoscope-workflows-custom/release/artifacts`
-until the subject status tasks are released.
+until the subject status tasks are released. `make build` (run by `make compile`) builds it
+from `EXT_LIB_DIR`, which defaults to `../wd-partner-tasks-subject-status`. The local
+channel must stay first in channel priority.
