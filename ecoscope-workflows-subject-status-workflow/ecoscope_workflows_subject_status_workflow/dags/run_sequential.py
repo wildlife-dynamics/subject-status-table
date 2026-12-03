@@ -12,16 +12,12 @@ from ecoscope.platform.tasks.filter import set_time_range as set_time_range
 from ecoscope.platform.tasks.io import persist_text as persist_text
 from ecoscope.platform.tasks.io import set_er_connection as set_er_connection
 from ecoscope.platform.tasks.results import (
-    create_single_value_widget_single_view as create_single_value_widget_single_view,
-)
-from ecoscope.platform.tasks.results import (
     create_table_widget_single_view as create_table_widget_single_view,
 )
 from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
 from ecoscope.platform.tasks.skip import (
     any_dependency_skipped as any_dependency_skipped,
 )
-from ecoscope_workflows_ext_wd.tasks import count_subject_status as count_subject_status
 from ecoscope_workflows_ext_wd.tasks import (
     draw_subject_status_table as draw_subject_status_table,
 )
@@ -154,125 +150,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    reporting_count = (
-        task(count_subject_status)
-        .validate()
-        .set_task_instance_id("reporting_count")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=status_thresholds,
-            status="Reporting",
-            **(params.get("reporting_count") or {}),
-        )
-        .call()
-    )
-
-    reporting_widget = (
-        task(create_single_value_widget_single_view)
-        .validate()
-        .set_task_instance_id("reporting_widget")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            title="Reporting",
-            data=reporting_count,
-            decimal_places=0,
-            **(params.get("reporting_widget") or {}),
-        )
-        .call()
-    )
-
-    late_count = (
-        task(count_subject_status)
-        .validate()
-        .set_task_instance_id("late_count")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=status_thresholds, status="Late", **(params.get("late_count") or {})
-        )
-        .call()
-    )
-
-    late_widget = (
-        task(create_single_value_widget_single_view)
-        .validate()
-        .set_task_instance_id("late_widget")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            title="Late",
-            data=late_count,
-            decimal_places=0,
-            **(params.get("late_widget") or {}),
-        )
-        .call()
-    )
-
-    silent_count = (
-        task(count_subject_status)
-        .validate()
-        .set_task_instance_id("silent_count")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=status_thresholds, status="Silent", **(params.get("silent_count") or {})
-        )
-        .call()
-    )
-
-    silent_widget = (
-        task(create_single_value_widget_single_view)
-        .validate()
-        .set_task_instance_id("silent_widget")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            title="Silent",
-            data=silent_count,
-            decimal_places=0,
-            **(params.get("silent_widget") or {}),
-        )
-        .call()
-    )
-
     status_table_html = (
         task(draw_subject_status_table)
         .validate()
@@ -354,7 +231,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             details=workflow_details,
-            widgets=[reporting_widget, late_widget, silent_widget, status_table_widget],
+            widgets=[status_table_widget],
             time_range=time_range,
             **(params.get("dashboard") or {}),
         )

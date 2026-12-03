@@ -6,10 +6,11 @@ devices have stopped reporting and need someone to act.
 
 ## Dashboard
 
-- Three cards: number of listed subjects that are Reporting, Late and Silent.
-- Table "Time Since Last Reported": Subject, Type, Sex, Status, Time Since Last Reported,
-  Last Reported (in the time range's timezone), Last Location (Lat, Lon). Sorted longest
-  silence first; click a header to sort, drag a header to move a column.
+One table, "Time Since Last Reported": Subject, Type (the site's subtype name), Status,
+Time Since Last Reported, Last Reported (in the time range's timezone), Last Location
+(latitude, longitude). Sorted longest silence first. Click a header to sort, use a column's
+filter menu to filter, drag a header to move or resize a column, and use the download button
+for a CSV. Subjects with no location in the time range are left out.
 
 ## Parameters
 
@@ -37,8 +38,7 @@ of the time range.
 ## Time range
 
 Only subjects whose last location falls on or after the start of the time range are listed
-(a location after the end still counts). The rest are counted in a note under the table:
-"N subjects hidden: no location in the time range".
+(a location after the end still counts). The rest are left out of the table.
 
 ## Known limitation
 

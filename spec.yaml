@@ -104,52 +104,6 @@ workflow:
           subject_group_name: ${{ workflow.subject_group_name.return }}
           include_inactive: ${{ workflow.include_inactive.return }}
 
-  - title: Status Counts
-    type: task-group
-    description: ""
-    tasks:
-      - id: reporting_count
-        task: count_subject_status
-        partial:
-          df: ${{ workflow.status_thresholds.return }}
-          status: Reporting
-
-      - name: Reporting
-        id: reporting_widget
-        task: create_single_value_widget_single_view
-        partial:
-          title: Reporting
-          data: ${{ workflow.reporting_count.return }}
-          decimal_places: 0
-
-      - id: late_count
-        task: count_subject_status
-        partial:
-          df: ${{ workflow.status_thresholds.return }}
-          status: Late
-
-      - name: Late
-        id: late_widget
-        task: create_single_value_widget_single_view
-        partial:
-          title: Late
-          data: ${{ workflow.late_count.return }}
-          decimal_places: 0
-
-      - id: silent_count
-        task: count_subject_status
-        partial:
-          df: ${{ workflow.status_thresholds.return }}
-          status: Silent
-
-      - name: Silent
-        id: silent_widget
-        task: create_single_value_widget_single_view
-        partial:
-          title: Silent
-          data: ${{ workflow.silent_count.return }}
-          decimal_places: 0
-
   - title: Status Table
     type: task-group
     description: ""
@@ -185,8 +139,5 @@ workflow:
     partial:
       details: ${{ workflow.workflow_details.return }}
       widgets:
-        - ${{ workflow.reporting_widget.return }}
-        - ${{ workflow.late_widget.return }}
-        - ${{ workflow.silent_widget.return }}
         - ${{ workflow.status_table_widget.return }}
       time_range: ${{ workflow.time_range.return }}
