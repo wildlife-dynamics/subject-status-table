@@ -1,0 +1,206 @@
+{
+  "properties": {
+    "workflow_details": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Workflow Name",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Workflow Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object",
+      "description": "Add information that will help to differentiate this workflow from another.",
+      "title": "Workflow Details"
+    },
+    "er_client": {
+      "additionalProperties": false,
+      "properties": {
+        "data_source": {
+          "$ref": "#/$defs/EarthRangerConnection",
+          "description": "Select one of your configured data sources.",
+          "title": ""
+        }
+      },
+      "required": [
+        "data_source"
+      ],
+      "type": "object",
+      "title": "Data Source"
+    },
+    "time_range": {
+      "additionalProperties": false,
+      "properties": {
+        "since": {
+          "description": "The start time",
+          "format": "date-time",
+          "title": "Since",
+          "type": "string"
+        },
+        "until": {
+          "description": "The end time",
+          "format": "date-time",
+          "title": "Until",
+          "type": "string"
+        },
+        "timezone": {
+          "$ref": "#/$defs/TimezoneInfo",
+          "default": null,
+          "title": "Timezone"
+        }
+      },
+      "required": [
+        "since",
+        "until"
+      ],
+      "type": "object",
+      "description": "Choose the period of time to analyze.",
+      "title": "Time Range"
+    },
+    "subject_group_name": {
+      "additionalProperties": false,
+      "properties": {
+        "var": {
+          "title": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "var"
+      ],
+      "type": "object",
+      "title": ""
+    },
+    "status_thresholds": {
+      "additionalProperties": false,
+      "properties": {
+        "amber_after": {
+          "default": "1d",
+          "description": "Use numbers with d, h or m, e.g. 1d 6h 30m, 36h or 90m",
+          "pattern": "^\\s*(?:\\d{1,6}\\s*d(?:\\s*\\d{1,6}\\s*h)?(?:\\s*\\d{1,6}\\s*m)?|\\d{1,6}\\s*h(?:\\s*\\d{1,6}\\s*m)?|\\d{1,6}\\s*m)\\s*$",
+          "title": "Turn amber when no location for more than",
+          "type": "string"
+        },
+        "red_after": {
+          "default": "3d",
+          "description": "Use numbers with d, h or m, e.g. 3d or 2d 12h. Must be longer than amber.",
+          "pattern": "^\\s*(?:\\d{1,6}\\s*d(?:\\s*\\d{1,6}\\s*h)?(?:\\s*\\d{1,6}\\s*m)?|\\d{1,6}\\s*h(?:\\s*\\d{1,6}\\s*m)?|\\d{1,6}\\s*m)\\s*$",
+          "title": "Turn red when no location for more than",
+          "type": "string"
+        }
+      },
+      "required": [
+        "amber_after",
+        "red_after"
+      ],
+      "type": "object",
+      "title": ""
+    },
+    "persist_subject_status": {
+      "additionalProperties": false,
+      "properties": {
+        "filetypes": {
+          "default": [
+            "csv"
+          ],
+          "description": "The output format",
+          "items": {
+            "enum": [
+              "csv",
+              "gpkg",
+              "geoparquet",
+              "parquet"
+            ],
+            "type": "string"
+          },
+          "title": "Filetypes",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Download File Format"
+    }
+  },
+  "$defs": {
+    "EarthRangerConnection": {
+      "properties": {
+        "name": {
+          "title": "Data Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "EarthRangerConnection",
+      "type": "object"
+    },
+    "TimezoneInfo": {
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "tzCode": {
+          "title": "Tzcode",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "utc": {
+          "title": "Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "tzCode",
+        "name",
+        "utc"
+      ],
+      "title": "TimezoneInfo",
+      "type": "object"
+    }
+  },
+  "uiSchema": {
+    "workflow_details": {
+      "ui:order": [
+        "name",
+        "description"
+      ]
+    },
+    "time_range": {
+      "ui:order": [
+        "since",
+        "until",
+        "timezone"
+      ]
+    },
+    "status_thresholds": {
+      "ui:order": [
+        "amber_after",
+        "red_after"
+      ]
+    },
+    "ui:order": [
+      "workflow_details",
+      "er_client",
+      "time_range",
+      "subject_group_name",
+      "status_thresholds",
+      "persist_subject_status"
+    ]
+  },
+  "additionalProperties": false
+}

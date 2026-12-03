@@ -1,0 +1,239 @@
+{
+  "properties": {
+    "workflow_details": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Workflow Name",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Workflow Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object",
+      "description": "Add information that will help to differentiate this workflow from another.",
+      "title": "Workflow Details"
+    },
+    "er_client": {
+      "additionalProperties": false,
+      "properties": {
+        "data_source": {
+          "$ref": "#/$defs/EarthRangerConnection",
+          "description": "Select one of your configured data sources.",
+          "title": ""
+        }
+      },
+      "required": [
+        "data_source"
+      ],
+      "type": "object",
+      "title": "Data Source"
+    },
+    "time_range": {
+      "additionalProperties": false,
+      "properties": {
+        "since": {
+          "description": "The start time",
+          "format": "date-time",
+          "title": "Since",
+          "type": "string"
+        },
+        "until": {
+          "description": "The end time",
+          "format": "date-time",
+          "title": "Until",
+          "type": "string"
+        },
+        "timezone": {
+          "$ref": "#/$defs/TimezoneInfo",
+          "default": null,
+          "title": "Timezone"
+        }
+      },
+      "required": [
+        "since",
+        "until"
+      ],
+      "type": "object",
+      "description": "Only subjects that sent a location in this period are listed. Dates in the table use this timezone.",
+      "title": "Time Range"
+    },
+    "Subjects": {
+      "type": "object",
+      "description": "Which subjects to check.",
+      "ecoscope:task_group": true,
+      "properties": {
+        "subject_group_name": {
+          "additionalProperties": false,
+          "properties": {
+            "var": {
+              "title": "Subject Group",
+              "type": "string",
+              "description": "Select the subject group to check.",
+              "ecoscope:transform": [
+                {
+                  "transformer": "EarthRangerEnumResolver",
+                  "transformer_kws": {
+                    "type": "subject_group_name",
+                    "depends_on": "properties.er_client.properties.data_source.properties.name"
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "var"
+          ],
+          "type": "object",
+          "title": ""
+        }
+      },
+      "title": "Subjects"
+    },
+    "Thresholds": {
+      "type": "object",
+      "description": "Every subject starts green. It turns amber, then red, after this long without a location.",
+      "ecoscope:task_group": true,
+      "properties": {
+        "status_thresholds": {
+          "additionalProperties": false,
+          "properties": {
+            "amber_after": {
+              "default": "1d",
+              "description": "Use numbers with d, h or m, e.g. 1d 6h 30m, 36h or 90m",
+              "pattern": "^\\s*(?:\\d{1,6}\\s*d(?:\\s*\\d{1,6}\\s*h)?(?:\\s*\\d{1,6}\\s*m)?|\\d{1,6}\\s*h(?:\\s*\\d{1,6}\\s*m)?|\\d{1,6}\\s*m)\\s*$",
+              "title": "Turn amber when no location for more than",
+              "type": "string"
+            },
+            "red_after": {
+              "default": "3d",
+              "description": "Use numbers with d, h or m, e.g. 3d or 2d 12h. Must be longer than amber.",
+              "pattern": "^\\s*(?:\\d{1,6}\\s*d(?:\\s*\\d{1,6}\\s*h)?(?:\\s*\\d{1,6}\\s*m)?|\\d{1,6}\\s*h(?:\\s*\\d{1,6}\\s*m)?|\\d{1,6}\\s*m)\\s*$",
+              "title": "Turn red when no location for more than",
+              "type": "string"
+            }
+          },
+          "required": [
+            "amber_after",
+            "red_after"
+          ],
+          "type": "object",
+          "title": ""
+        }
+      },
+      "title": "Thresholds"
+    },
+    "persist_subject_status": {
+      "additionalProperties": false,
+      "properties": {
+        "filetypes": {
+          "default": [
+            "csv",
+            "parquet"
+          ],
+          "description": "Choose the file formats for the subject status data, listed in the run's Files tab. CSV opens in Excel; Parquet is compact and keeps column types, for Python, R or QGIS.",
+          "items": {
+            "enum": [
+              "csv",
+              "parquet"
+            ],
+            "type": "string"
+          },
+          "title": " ",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Download File Format"
+    }
+  },
+  "$defs": {
+    "EarthRangerConnection": {
+      "properties": {
+        "name": {
+          "title": "Data Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "EarthRangerConnection",
+      "type": "object"
+    },
+    "TimezoneInfo": {
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "tzCode": {
+          "title": "Tzcode",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "utc": {
+          "title": "Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "tzCode",
+        "name",
+        "utc"
+      ],
+      "title": "TimezoneInfo",
+      "type": "object"
+    }
+  },
+  "uiSchema": {
+    "workflow_details": {
+      "ui:order": [
+        "name",
+        "description"
+      ]
+    },
+    "time_range": {
+      "ui:order": [
+        "since",
+        "until",
+        "timezone"
+      ]
+    },
+    "Thresholds": {
+      "status_thresholds": {
+        "ui:order": [
+          "amber_after",
+          "red_after"
+        ],
+        "amber_after": {
+          "ui:placeholder": "e.g. 1d 6h 30m"
+        },
+        "red_after": {
+          "ui:placeholder": "e.g. 1d 6h 30m"
+        }
+      }
+    },
+    "ui:order": [
+      "workflow_details",
+      "er_client",
+      "time_range",
+      "Subjects",
+      "Thresholds",
+      "persist_subject_status"
+    ]
+  },
+  "additionalProperties": false
+}

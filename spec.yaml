@@ -1,0 +1,173 @@
+id: subject_status
+
+requirements:
+  - name: ecoscope-platform
+    version: ">=2.41.0,<3.0.0"
+    channel: https://repo.prefix.dev/ecoscope-workflows/
+
+  - name: ecoscope-workflows-ext-custom
+    version: "0.2.6"
+    channel: https://repo.prefix.dev/ecoscope-workflows-custom/
+
+  # ext-custom requires pydeck==0.9.2, which is only on conda-forge — pinned
+  # explicitly so strict channel priority can resolve it.
+  - name: pydeck
+    version: 0.9.2
+    channel: conda-forge
+
+  - name: ecoscope-workflows-ext-wd
+    version: "0.0.23"
+    channel: https://repo.prefix.dev/ecoscope-workflows-custom/
+
+rjsf-overrides:
+  properties:
+    er_client.properties.data_source.title: ""
+    er_client.properties.data_source.description: Select one of your configured data sources.
+
+    time_range.description: >-
+      Only subjects that sent a location in this period are listed. Dates in
+      the table use this timezone.
+
+    Subjects.title: Subjects
+    Subjects.properties.subject_group_name.title: ""
+    Subjects.properties.subject_group_name.properties.var.title: Subject Group
+    Subjects.properties.subject_group_name.properties.var.description: Select the subject group to check.
+    Subjects.properties.subject_group_name.properties.var.ecoscope:transform:
+      - transformer: EarthRangerEnumResolver
+        transformer_kws:
+          type: subject_group_name
+          depends_on: properties.er_client.properties.data_source.properties.name
+
+    # Titles, hints, defaults and the d/h/m pattern come from the AmberAfter / RedAfter types in ext-wd.
+    Thresholds.title: Thresholds
+    Thresholds.properties.status_thresholds.title: ""
+
+    # filetypes is a uniqueItems multi-select; a " " title blanks its large subhead
+    # (a "" would fall back to the raw key), the section title is the label.
+    persist_subject_status.properties.filetypes.title: " "
+    persist_subject_status.properties.filetypes.default: ["csv", "parquet"]
+    persist_subject_status.properties.filetypes.items.enum: ["csv", "parquet"]
+    persist_subject_status.properties.filetypes.description: >-
+      Choose the file formats for the subject status data, listed in the run's Files tab.
+      CSV opens in Excel; Parquet is compact and keeps column types, for Python, R or QGIS.
+
+  uiSchema:
+    Thresholds.status_thresholds.amber_after:
+      ui:placeholder: e.g. 1d 6h 30m
+    Thresholds.status_thresholds.red_after:
+      ui:placeholder: e.g. 1d 6h 30m
+
+# Empty results are a normal outcome (0 cards, empty table with the hidden
+# note), so only a skipped dependency skips a task.
+task-instance-defaults:
+  skipif:
+    conditions:
+      - any_dependency_skipped
+
+workflow:
+  - name: Workflow Details
+    id: workflow_details
+    task: set_workflow_details
+
+  - name: Data Source
+    id: er_client
+    task: set_er_connection
+
+  - name: Time Range
+    id: time_range
+    task: set_time_range
+    partial:
+      time_format: "%d %b %Y %H:%M:%S %Z"
+
+  - id: get_timezone
+    task: get_timezone_from_time_range
+    partial:
+      time_range: ${{ workflow.time_range.return }}
+
+  # Subject group is a plain var so the thresholds (the rest of get_subject_status's
+  # form fields) can sit in their own Thresholds section.
+  - title: Subjects
+    type: task-group
+    description: Which subjects to check.
+    tasks:
+      - id: subject_group_name
+        task: set_string_var
+
+  - title: Thresholds
+    type: task-group
+    description: Every subject starts green. It turns amber, then red, after this long without a location.
+    tasks:
+      - id: status_thresholds
+        task: get_subject_status
+        partial:
+          client: ${{ workflow.er_client.return }}
+          time_range: ${{ workflow.time_range.return }}
+          subject_group_name: ${{ workflow.subject_group_name.return }}
+          include_inactive: false
+
+  - title: Status Table
+    type: task-group
+    description: ""
+    tasks:
+      - id: status_table_html
+        task: draw_subject_status_table
+        partial:
+          df: ${{ workflow.status_thresholds.return }}
+          timezone: ${{ workflow.get_timezone.return }}
+          widget_id: status_table_widget
+          table_config:
+            enable_sorting: true
+            enable_filtering: true
+            enable_download: true
+
+      - id: persist_status_table
+        task: persist_text
+        partial:
+          text: ${{ workflow.status_table_html.return }}
+          root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+          filename: subject_status_table.html
+
+      - name: Time Since Last Reported
+        id: status_table_widget
+        task: create_table_widget_single_view
+        partial:
+          title: Time Since Last Reported
+          data: ${{ workflow.persist_status_table.return }}
+
+  # The downloaded data holds the same subjects as the table: those with a location in the time range.
+  - id: listed_subjects
+    task: filter_df
+    partial:
+      df: ${{ workflow.status_thresholds.return }}
+      column_name: in_range
+      op: equal
+      value: true
+      reset_index: true
+      values: null  # fixed so the filter adds no form field
+
+  # Declared for the Files tab; columns in the table's order (in_range is always true here).
+  - name: Download File Format
+    id: persist_subject_status
+    task: persist_df_wrapper
+    partial:
+      df: ${{ workflow.listed_subjects.return }}
+      root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+      filename_prefix: subject_status
+      sanitize: true
+      columns: [name, subject_type, status, minutes_since, last_reported, lat, lon]
+
+  - id: subject_status_files
+    task: create_files_single_view
+    partial:
+      files: ${{ workflow.persist_subject_status.return }}
+
+  - name: Dashboard
+    id: dashboard
+    task: gather_dashboard
+    partial:
+      details: ${{ workflow.workflow_details.return }}
+      widgets:
+        - ${{ workflow.status_table_widget.return }}
+      time_range: ${{ workflow.time_range.return }}
+      files:
+        - ${{ workflow.subject_status_files.return }}

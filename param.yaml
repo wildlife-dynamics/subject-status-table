@@ -1,0 +1,32 @@
+# Local run config (make run). Connection name only; credentials come from the
+# ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHRANGER__<name>__* environment variables.
+
+workflow_details:
+  name: Biologist Team Subject Status
+  description: ""
+
+er_client:
+  data_source:
+    name: lg
+
+time_range:
+  since: "2026-11-03T00:00:00.000Z"
+  until: "2026-12-03T23:59:00.000Z"
+  timezone:
+    label: "UTC+03:00"
+    tzCode: Africa/Nairobi
+    name: Africa/Nairobi
+    utc: "+03:00"
+
+subject_group_name:
+  var: Biologist Team
+
+
+status_thresholds:
+  amber_after: 1d
+  red_after: 3d
+
+persist_subject_status:
+  filetypes:
+    - csv
+    - parquet
