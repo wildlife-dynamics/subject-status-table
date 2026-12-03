@@ -12,8 +12,7 @@ WORKFLOW_ID   := subject-status
 WORKFLOW_DIR  ?= ecoscope-workflows-subject-status-workflow
 PARAM_FILE    ?= param.yaml
 OUTPUT_DIR    ?= /tmp/subject-status/output
-# shortcut: the subject-status worktree of wd-partner-tasks until its branch is merged, then ../wd-partner-tasks
-EXT_LIB_DIR   ?= $(shell dirname $(CURDIR))/wd-partner-tasks-subject-status
+EXT_LIB_DIR   ?= $(shell dirname $(CURDIR))/wd-partner-tasks
 LOCAL_CHANNEL ?= /tmp/ecoscope-workflows-custom/release/artifacts
 
 # ------------------------------------------------------------------------------
@@ -72,14 +71,14 @@ build: ## Build ext-wd conda artifact into local channel
 	@cd $(EXT_LIB_DIR) && BUILD_PKG=wd pixi run build-release
 	@echo "$(MINT_GREEN)✔ Artifact written to $(LOCAL_CHANNEL)$(RESET)"
 
-recompile: build ## Build ext, recompile spec from the dev env and bump version
+recompile: ## Recompile spec from the dev env and bump version
 	@echo ""
 	@echo "$(VIOLET)➜ $(BOLD)Recompiling spec.yaml...$(RESET)"
 	@pixi run recompile-subject-status
 	@echo ""
 	@echo "$(MINT_GREEN)✔ Recompile complete$(RESET)"
 
-compile: build ## Build ext, compile spec from the dev env (--from-env)
+compile: ## Compile spec from the dev env (--from-env)
 	@echo ""
 	@echo "$(VIOLET)➜ $(BOLD)Compiling spec.yaml...$(RESET)"
 	@pixi run compile-subject-status

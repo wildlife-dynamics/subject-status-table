@@ -16,46 +16,6 @@ import click
 
 RELEASE_NAME = "ecoscope-workflows-subject-status-workflow"
 
-# The installed versions this package was compiled against (`--from-env`). Its
-# DAG and params schema reflect those task signatures, so running against any
-# other version could call tasks with parameters they no longer accept.
-COMPILED_AGAINST = {
-    "ecoscope-platform": "2.43.1",
-    "ecoscope-workflows-ext-custom": "0.2.6",
-    "ecoscope-workflows-ext-wd": "0.0.22",
-    "pydeck": "0.9.2",
-}
-
-
-def _installed_version(name: str) -> str | None:
-    conda_meta = Path(sys.prefix) / "conda-meta"
-    for record in conda_meta.glob(f"{name}-*.json"):
-        data = json.loads(record.read_text())
-        if data.get("name") == name:
-            return data.get("version")
-    if name == "python":
-        import platform
-
-        return platform.python_version()
-    try:
-        return version(name)
-    except PackageNotFoundError:
-        return None
-
-
-def _check_compiled_against() -> None:
-    mismatches = [
-        f"  - {name}: compiled against {expected}, installed {_installed_version(name)}"
-        for name, expected in COMPILED_AGAINST.items()
-        if _installed_version(name) != expected
-    ]
-    if mismatches:
-        raise click.ClickException(
-            f"{RELEASE_NAME} was compiled against a different environment:\n"
-            + "\n".join(mismatches)
-            + "\nRecompile it with `wt-compiler compile --from-env` in this environment."
-        )
-
 
 # Invokers give a terminated run a grace window before killing it; this must
 # stay well inside that window so the flush finishes first.
@@ -153,7 +113,6 @@ def run(
     otel_exporter: str | None,
     otel_console_exporter_dst: str,
 ) -> None:
-    _check_compiled_against()
     import obstore
     import ruamel.yaml
     from wt_contracts import ValidationError, validate

@@ -62,7 +62,6 @@ with `spec.yaml`. `make run` runs the generated CLI in that same `dev` environme
 `param.yaml` names an EarthRanger connection only. The credentials come from the
 `ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHRANGER__<name>__*` environment variables.
 
-ext-wd is taken from the local channel `/tmp/ecoscope-workflows-custom/release/artifacts`
-until the subject status tasks are released. `make build` (run by `make compile`) builds it
-from `EXT_LIB_DIR`, which defaults to `../wd-partner-tasks-subject-status`. The local
-channel must stay first in channel priority.
+The subject status tasks come from ecoscope-workflows-ext-wd 0.0.23 on
+`https://repo.prefix.dev/ecoscope-workflows-custom/`. To try unreleased task changes, `make build`
+builds ext-wd from `EXT_LIB_DIR` (default `../wd-partner-tasks`) into a local channel.
