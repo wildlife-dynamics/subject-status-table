@@ -160,6 +160,10 @@ workflow:
           df: ${{ workflow.status_thresholds.return }}
           timezone: ${{ workflow.get_timezone.return }}
           widget_id: status_table_widget
+          table_config:
+            enable_sorting: true
+            enable_filtering: true
+            enable_download: true
 
       - id: persist_status_table
         task: persist_text

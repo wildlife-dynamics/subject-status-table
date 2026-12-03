@@ -299,6 +299,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             df=status_thresholds,
             timezone=get_timezone,
             widget_id="status_table_widget",
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": True,
+                "enable_download": True,
+            },
             **(params.get("status_table_html") or {}),
         )
         .call()
