@@ -42,7 +42,9 @@ SNAPSHOT_DIFF_OUTPUT_DIRNAME = ARTIFACTS.parent / "__diff_output__"
 TEST_CASES_YAML = ARTIFACTS.parent / "test-cases.yaml"
 MATCHSPEC_OVERRIDE = "ecoscope-workflows-subject-status-workflow"
 RESULTS_ENV_VAR = "ECOSCOPE_WORKFLOWS_RESULTS"
-IO_TASKS_IMPORTABLE_REFERENCES = []
+IO_TASKS_IMPORTABLE_REFERENCES = [
+    "ecoscope.platform.tasks.io.get_subjects_last_location",
+]
 
 yaml = ruamel.yaml.YAML(typ="safe")
 

@@ -2,12 +2,14 @@
 import os
 from typing import Any
 
-from ecoscope.platform.tasks.config import set_string_var as set_string_var
 from ecoscope.platform.tasks.config import set_workflow_details as set_workflow_details
 from ecoscope.platform.tasks.filter import (
     get_timezone_from_time_range as get_timezone_from_time_range,
 )
 from ecoscope.platform.tasks.filter import set_time_range as set_time_range
+from ecoscope.platform.tasks.io import (
+    get_subjects_last_location as get_subjects_last_location,
+)
 from ecoscope.platform.tasks.io import persist_df_wrapper as persist_df_wrapper
 from ecoscope.platform.tasks.io import persist_text as persist_text
 from ecoscope.platform.tasks.io import set_er_connection as set_er_connection
@@ -22,6 +24,7 @@ from ecoscope.platform.tasks.skip import (
     any_dependency_skipped as any_dependency_skipped,
 )
 from ecoscope.platform.tasks.transformation import filter_df as filter_df
+from ecoscope.platform.tasks.transformation import map_columns as map_columns
 from ecoscope_workflows_ext_wd.tasks import (
     draw_subject_status_table as draw_subject_status_table,
 )
@@ -100,10 +103,10 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    subject_group_name = (
-        task(set_string_var)
+    subjects = (
+        task(get_subjects_last_location)
         .validate()
-        .set_task_instance_id("subject_group_name")
+        .set_task_instance_id("subjects")
         .handle_errors()
         .with_tracing()
         .skipif(
@@ -112,7 +115,38 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(**(params.get("subject_group_name") or {}))
+        .partial(
+            client=er_client, include_inactive=False, **(params.get("subjects") or {})
+        )
+        .call()
+    )
+
+    subject_fields = (
+        task(map_columns)
+        .validate()
+        .set_task_instance_id("subject_fields")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            df=subjects,
+            drop_columns=[],
+            retain_columns=[
+                "name",
+                "subject_subtype_display",
+                "last_position_date",
+                "geometry",
+            ],
+            rename_columns={},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("subject_fields") or {}),
+        )
         .call()
     )
 
@@ -129,10 +163,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            client=er_client,
+            df=subject_fields,
             time_range=time_range,
-            subject_group_name=subject_group_name,
-            include_inactive=False,
             **(params.get("status_thresholds") or {}),
         )
         .call()

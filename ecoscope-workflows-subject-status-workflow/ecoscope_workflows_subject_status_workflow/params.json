@@ -64,16 +64,17 @@
       "description": "Choose the period of time to analyze.",
       "title": "Time Range"
     },
-    "subject_group_name": {
+    "subjects": {
       "additionalProperties": false,
       "properties": {
-        "var": {
-          "title": "",
+        "subject_group_name": {
+          "description": "The subject group whose subjects to list.",
+          "title": "Subject Group Name",
           "type": "string"
         }
       },
       "required": [
-        "var"
+        "subject_group_name"
       ],
       "type": "object",
       "title": ""
@@ -197,7 +198,7 @@
       "workflow_details",
       "er_client",
       "time_range",
-      "subject_group_name",
+      "subjects",
       "status_thresholds",
       "persist_subject_status"
     ]

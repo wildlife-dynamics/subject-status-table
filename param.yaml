@@ -18,9 +18,8 @@ time_range:
     name: Africa/Nairobi
     utc: "+03:00"
 
-subject_group_name:
-  var: Biologist Team
-
+subjects:
+  subject_group_name: Biologist Team
 
 status_thresholds:
   amber_after: 1d

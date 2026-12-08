@@ -40,7 +40,7 @@ The pixi `dev` environment (`pixi.toml`) has the workflow's requirements install
 
 ## Releasing
 
-`spec.yaml` pins `ecoscope-workflows-ext-wd` `0.0.23` from `https://repo.prefix.dev/ecoscope-workflows-custom/`. To try unreleased task changes, `make build` builds ext-wd from `EXT_LIB_DIR` (default `../wd-partner-tasks`) into a local channel; point the requirement at that channel. When the changes are merged, tag a new `wd-v*`, pin the published version, and compile the release build. It solves its own environment and writes the `pixi.lock` the Dockerfile installs with `--locked`; `--update` keeps that lock and bumps `VERSION.yaml`:
+`spec.yaml` pins `ecoscope-workflows-ext-wd` `0.0.24` from `https://repo.prefix.dev/ecoscope-workflows-custom/`. To try unreleased task changes, `make build` builds ext-wd from `EXT_LIB_DIR` (default `../wd-partner-tasks`) into a local channel; point the requirement at that channel. When the changes are merged, tag a new `wd-v*`, pin the published version, and compile the release build. It solves its own environment and writes the `pixi.lock` the Dockerfile installs with `--locked`; `--update` keeps that lock and bumps `VERSION.yaml`:
 
 ```bash
 pixi run wt-compiler compile --spec spec.yaml --pkg-name-prefix=ecoscope-workflows \

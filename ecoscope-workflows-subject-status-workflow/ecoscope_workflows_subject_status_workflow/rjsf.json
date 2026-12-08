@@ -69,13 +69,13 @@
       "description": "Which subjects to check.",
       "ecoscope:task_group": true,
       "properties": {
-        "subject_group_name": {
+        "subjects": {
           "additionalProperties": false,
           "properties": {
-            "var": {
+            "subject_group_name": {
+              "description": "Select the subject group to check.",
               "title": "Subject Group",
               "type": "string",
-              "description": "Select the subject group to check.",
               "ecoscope:transform": [
                 {
                   "transformer": "EarthRangerEnumResolver",
@@ -88,7 +88,7 @@
             }
           },
           "required": [
-            "var"
+            "subject_group_name"
           ],
           "type": "object",
           "title": ""

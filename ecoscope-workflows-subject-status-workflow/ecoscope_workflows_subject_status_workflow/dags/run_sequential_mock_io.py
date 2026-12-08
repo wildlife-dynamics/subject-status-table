@@ -10,15 +10,27 @@ import os
 import warnings  # 🧪
 from typing import Any
 
-from ecoscope.platform.tasks.config import set_string_var as set_string_var
 from ecoscope.platform.tasks.config import set_workflow_details as set_workflow_details
 from ecoscope.platform.tasks.filter import (
     get_timezone_from_time_range as get_timezone_from_time_range,
 )
 from ecoscope.platform.tasks.filter import set_time_range as set_time_range
+from ecoscope.platform.tasks.io import set_er_connection as set_er_connection
+from ecoscope.platform.tasks.skip import (
+    any_dependency_skipped as any_dependency_skipped,
+)
+from wt_contracts import validate as _validate
+from wt_task import task
+from wt_task.testing import create_func_magicmock  # 🧪
+
+from .. import metadata as _metadata
+
+get_subjects_last_location = create_func_magicmock(  # 🧪
+    anchor="ecoscope.platform.tasks.io",  # 🧪
+    func_name="get_subjects_last_location",  # 🧪
+)  # 🧪
 from ecoscope.platform.tasks.io import persist_df_wrapper as persist_df_wrapper
 from ecoscope.platform.tasks.io import persist_text as persist_text
-from ecoscope.platform.tasks.io import set_er_connection as set_er_connection
 from ecoscope.platform.tasks.results import (
     create_files_single_view as create_files_single_view,
 )
@@ -26,18 +38,12 @@ from ecoscope.platform.tasks.results import (
     create_table_widget_single_view as create_table_widget_single_view,
 )
 from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
-from ecoscope.platform.tasks.skip import (
-    any_dependency_skipped as any_dependency_skipped,
-)
 from ecoscope.platform.tasks.transformation import filter_df as filter_df
+from ecoscope.platform.tasks.transformation import map_columns as map_columns
 from ecoscope_workflows_ext_wd.tasks import (
     draw_subject_status_table as draw_subject_status_table,
 )
 from ecoscope_workflows_ext_wd.tasks import get_subject_status as get_subject_status
-from wt_contracts import validate as _validate
-from wt_task import task
-
-from .. import metadata as _metadata
 
 
 def main(params: dict[str, Any], validate_params_schema: bool = True):
@@ -110,10 +116,10 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    subject_group_name = (
-        task(set_string_var)
-        .validate()
-        .set_task_instance_id("subject_group_name")
+    subjects = (
+        task(get_subjects_last_location)
+        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
+        .set_task_instance_id("subjects")
         .handle_errors()
         .with_tracing()
         .skipif(
@@ -122,7 +128,38 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(**(params.get("subject_group_name") or {}))
+        .partial(
+            client=er_client, include_inactive=False, **(params.get("subjects") or {})
+        )
+        .call()
+    )
+
+    subject_fields = (
+        task(map_columns)
+        .validate()
+        .set_task_instance_id("subject_fields")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            df=subjects,
+            drop_columns=[],
+            retain_columns=[
+                "name",
+                "subject_subtype_display",
+                "last_position_date",
+                "geometry",
+            ],
+            rename_columns={},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("subject_fields") or {}),
+        )
         .call()
     )
 
@@ -139,10 +176,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            client=er_client,
+            df=subject_fields,
             time_range=time_range,
-            subject_group_name=subject_group_name,
-            include_inactive=False,
             **(params.get("status_thresholds") or {}),
         )
         .call()
