@@ -78,7 +78,7 @@ recompile: ## Recompile spec from the dev env and bump version
 	@echo ""
 	@echo "$(MINT_GREEN)✔ Recompile complete$(RESET)"
 
-compile: ## Compile spec from the dev env (--from-env)
+compile: ## Compile spec.yaml
 	@echo ""
 	@echo "$(VIOLET)➜ $(BOLD)Compiling spec.yaml...$(RESET)"
 	@pixi run compile-subject-status

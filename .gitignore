@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# test snapshots / diffs written by the compiled workflow's tests
+__diff_output__/
+
+# prepare (compose templates.py) writes these to the repo root
+environment.tar
+metadata.json

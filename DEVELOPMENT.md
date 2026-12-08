@@ -28,7 +28,7 @@ An empty group, or a range with nobody in it, gives an empty table and empty fil
 ## Local development
 
 ```bash
-make compile      # compile spec.yaml in the dev env (fast: --from-env)
+make compile      # compile spec.yaml (solves its own environment)
 make recompile    # same, and bump the workflow version
 make run          # run with param.yaml against the real connection (results in OUTPUT_DIR)
 make open         # open the HTML outputs
@@ -36,7 +36,7 @@ make open         # open the HTML outputs
 
 `param.yaml` names an EarthRanger connection only. The credentials come from the `ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHRANGER__<name>__*` environment variables. Override `PARAM_FILE`, `OUTPUT_DIR` and other defaults in `Makefile.local`.
 
-The pixi `dev` environment (`pixi.toml`) has the workflow's requirements installed, so `--from-env` reads the tasks in-process instead of solving a throwaway environment. Keep its dependencies in step with `spec.yaml`.
+The pixi `dev` environment (`pixi.toml`) has the workflow's requirements installed, for `make run`. Keep its dependencies in step with `spec.yaml`. On this `ecoscope-web` branch, `pixi run recompile-etd --variant=gcp` builds the catalog version.
 
 ## Releasing
 
