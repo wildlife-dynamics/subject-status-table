@@ -2,7 +2,7 @@ id: subject_status
 
 requirements:
   - name: ecoscope-platform
-    version: ">=2.41.0,<3.0.0"
+    version: ">=2.43.3,<3.0.0"
     channel: https://repo.prefix.dev/ecoscope-workflows/
 
   - name: ecoscope-workflows-ext-custom
@@ -16,7 +16,7 @@ requirements:
     channel: conda-forge
 
   - name: ecoscope-workflows-ext-wd
-    version: "0.0.23"
+    version: "0.0.24"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
 rjsf-overrides:
@@ -29,10 +29,10 @@ rjsf-overrides:
       the table use this timezone.
 
     Subjects.title: Subjects
-    Subjects.properties.subject_group_name.title: ""
-    Subjects.properties.subject_group_name.properties.var.title: Subject Group
-    Subjects.properties.subject_group_name.properties.var.description: Select the subject group to check.
-    Subjects.properties.subject_group_name.properties.var.ecoscope:transform:
+    Subjects.properties.subjects.title: ""
+    Subjects.properties.subjects.properties.subject_group_name.title: Subject Group
+    Subjects.properties.subjects.properties.subject_group_name.description: Select the subject group to check.
+    Subjects.properties.subjects.properties.subject_group_name.ecoscope:transform:
       - transformer: EarthRangerEnumResolver
         transformer_kws:
           type: subject_group_name
@@ -84,14 +84,27 @@ workflow:
     partial:
       time_range: ${{ workflow.time_range.return }}
 
-  # Subject group is a plain var so the thresholds (the rest of get_subject_status's
-  # form fields) can sit in their own Thresholds section.
+  # The one EarthRanger call (tagged io, so --mock-io replays it): each subject's latest location.
   - title: Subjects
     type: task-group
     description: Which subjects to check.
     tasks:
-      - id: subject_group_name
-        task: set_string_var
+      - id: subjects
+        task: get_subjects_last_location
+        partial:
+          client: ${{ workflow.er_client.return }}
+          include_inactive: false
+
+  # Just the fields the status needs, in a fixed set even if a site leaves one out.
+  - id: subject_fields
+    task: map_columns
+    partial:
+      df: ${{ workflow.subjects.return }}
+      drop_columns: []
+      retain_columns: [name, subject_subtype_display, last_position_date, geometry]
+      rename_columns: {}
+      raise_if_not_found: false
+      duplicate_strategy: suffix
 
   - title: Thresholds
     type: task-group
@@ -100,10 +113,8 @@ workflow:
       - id: status_thresholds
         task: get_subject_status
         partial:
-          client: ${{ workflow.er_client.return }}
+          df: ${{ workflow.subject_fields.return }}
           time_range: ${{ workflow.time_range.return }}
-          subject_group_name: ${{ workflow.subject_group_name.return }}
-          include_inactive: false
 
   - title: Status Table
     type: task-group
