@@ -1,5 +1,39 @@
 id: subject_status
 
+metadata:
+  name: Subject Status
+  description: >-
+    Shows, for each subject in an EarthRanger subject group, how long since it last reported a
+    location, as Reporting, Late or Silent by thresholds you set. Use it to spot collars and
+    devices that have stopped reporting.
+  maintainers:
+    - name: Zakariya Husayn
+      email: zakariya@wildlifedynamics.com
+      role: owner
+    - name: Zakariya Husayn
+      email: zakariya@wildlifedynamics.com
+      role: reviewer
+  outputs:
+    - name: Subject Status Dashboard
+      type: dashboard
+      description: >-
+        A table of the subjects with a location in the time range: type, status, time since
+        last reported, last reported time and last location. Sort, filter and CSV download.
+      indicators:
+        - name: Subject status
+    - name: Subject status table
+      type: file
+      description: >-
+        The same subjects as CSV and/or Parquet, one row per subject.
+      indicators:
+        - name: Subject status
+  license: BSD-3-Clause
+  repository: https://github.com/wildlife-dynamics/subject-status-table
+  documentation: https://github.com/wildlife-dynamics/subject-status-table#readme
+  readme: README.md
+  keywords: [subjects, status, last-location, collars, devices, earthranger]
+  thumbnail: resources/thumbnail.png
+
 requirements:
   - name: ecoscope-platform
     version: ">=2.43.3,<3.0.0"

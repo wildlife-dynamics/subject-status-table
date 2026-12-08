@@ -1,0 +1,49 @@
+# Each case runs with --mock-io: get_subjects_last_location returns the synthetic example shipped
+# with ecoscope-platform (9 made-up subjects, one never reported), so no EarthRanger is needed.
+
+synthetic-default:
+  name: Synthetic group, default thresholds
+  description: >-
+    Amber after 1 day, red after 3 days; csv and parquet files.
+  params:
+    workflow_details:
+      name: Subject Status
+      description: ""
+    er_client:
+      data_source:
+        name: mep_dev
+    time_range:
+      since: "2026-11-03T00:00:00.000Z"
+      until: "2026-12-03T23:59:00.000Z"
+      timezone: {label: "UTC+03:00", tzCode: Africa/Nairobi, name: Africa/Nairobi, utc: "+03:00"}
+    subjects:
+      subject_group_name: Synthetic group
+    status_thresholds:
+      amber_after: 1d
+      red_after: 3d
+    persist_subject_status:
+      filetypes: [csv, parquet]
+
+synthetic-narrow-range:
+  name: Synthetic group, short range and long thresholds
+  description: >-
+    Only the last week, in UTC, with amber after 7d 12h and red after 30d; csv only. Fewer
+    subjects are listed and the rest are left out as out of range.
+  params:
+    workflow_details:
+      name: Subject Status
+      description: ""
+    er_client:
+      data_source:
+        name: mep_dev
+    time_range:
+      since: "2026-11-27T00:00:00.000Z"
+      until: "2026-12-04T00:00:00.000Z"
+      timezone: {label: "UTC+00:00", tzCode: UTC, name: UTC, utc: "+00:00"}
+    subjects:
+      subject_group_name: Synthetic group
+    status_thresholds:
+      amber_after: 7d 12h
+      red_after: 30d
+    persist_subject_status:
+      filetypes: [csv]
