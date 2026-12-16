@@ -57,13 +57,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("workflow_details")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("workflow_details") or {}))
         .call()
     )
@@ -73,13 +73,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("er_client")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("er_client") or {}))
         .call()
     )
@@ -89,13 +89,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("time_range")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(time_format="%d %b %Y %H:%M:%S %Z", **(params.get("time_range") or {}))
         .call()
     )
@@ -105,13 +105,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("get_timezone")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(time_range=time_range, **(params.get("get_timezone") or {}))
         .call()
     )
@@ -121,31 +121,33 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
         .set_task_instance_id("subjects")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             client=er_client, include_inactive=False, **(params.get("subjects") or {})
         )
         .call()
     )
 
+    del er_client
+
     subject_fields = (
         task(map_columns)
         .validate()
         .set_task_instance_id("subject_fields")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=subjects,
             drop_columns=[],
@@ -163,18 +165,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del subjects
+
     status_thresholds = (
         task(get_subject_status)
         .validate()
         .set_task_instance_id("status_thresholds")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=subject_fields,
             time_range=time_range,
@@ -183,18 +187,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del subject_fields
+
     status_table_html = (
         task(draw_subject_status_table)
         .validate()
         .set_task_instance_id("status_table_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=status_thresholds,
             timezone=get_timezone,
@@ -209,18 +215,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del get_timezone
+
     persist_status_table = (
         task(persist_text)
         .validate()
         .set_task_instance_id("persist_status_table")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             text=status_table_html,
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
@@ -230,18 +238,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del status_table_html
+
     status_table_widget = (
         task(create_table_widget_single_view)
         .validate()
         .set_task_instance_id("status_table_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             title="Time Since Last Reported",
             data=persist_status_table,
@@ -250,18 +260,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del persist_status_table
+
     listed_subjects = (
         task(filter_df)
         .validate()
         .set_task_instance_id("listed_subjects")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=status_thresholds,
             column_name="in_range",
@@ -274,18 +286,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del status_thresholds
+
     persist_subject_status = (
         task(persist_df_wrapper)
         .validate()
         .set_task_instance_id("persist_subject_status")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=listed_subjects,
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
@@ -305,36 +319,40 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del listed_subjects
+
     subject_status_files = (
         task(create_files_single_view)
         .validate()
         .set_task_instance_id("subject_status_files")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             files=persist_subject_status, **(params.get("subject_status_files") or {})
         )
         .call()
     )
 
+    del persist_subject_status
+
     dashboard = (
         task(gather_dashboard)
         .validate()
         .set_task_instance_id("dashboard")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             details=workflow_details,
             widgets=[status_table_widget],
@@ -344,5 +362,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .call()
     )
+
+    del workflow_details, time_range, status_table_widget, subject_status_files
 
     return dashboard
